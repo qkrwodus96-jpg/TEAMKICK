@@ -59,7 +59,7 @@ export function readBackup(input:unknown):Backup{
  const identities=new Set<string>();
  for(const a of accounts){
   const provider=a.provider??"local";
-  if(!["local","kakao","google","naver"].includes(provider))throw new AppError("백업 파일의 로그인 수단이 올바르지 않아요.");
+  if(!["local","kakao","google","naver","apple"].includes(provider))throw new AppError("백업 파일의 로그인 수단이 올바르지 않아요.");
   if(provider==="local")continue;
   const subject=provider==="kakao"?a.kakao_id:a.provider_id;
   if(typeof subject!=="string"||!subject.trim()||subject!==subject.trim())

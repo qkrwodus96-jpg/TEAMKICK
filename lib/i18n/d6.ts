@@ -410,5 +410,11 @@ GK 무료	GK free	GK無料	门将免费	GK miễn phí
 접속한 사람	Active users	アクセスした人	访问用户	Người truy cập
 팀에 들어간 사람	In a team	チーム所属者	已入队	Đã vào đội
 알림 켠 사람	Notifications on	通知オン	开启通知	Bật thông báo
-숫자만 보여요. 누가 가입했는지는 보이지 않아요. 접속한 사람은 2026년 10월 20일부터 센 숫자예요.	Counts only — you can't see who signed up. Active users are counted from Oct 20, 2026.	数だけ表示します。誰が登録したかは見えません。アクセスした人は2026年10月20日から数えています。	仅显示数字，看不到具体是谁注册。访问用户从2026年10月20日开始统计。	Chỉ hiện con số, không thấy ai đăng ký. Người truy cập được tính từ 20/10/2026.`;
+숫자만 보여요. 누가 가입했는지는 보이지 않아요. 접속한 사람은 2026년 10월 20일부터 센 숫자예요.	Counts only — you can't see who signed up. Active users are counted from Oct 20, 2026.	数だけ表示します。誰が登録したかは見えません。アクセスした人は2026年10月20日から数えています。	仅显示数字，看不到具体是谁注册。访问用户从2026年10月20日开始统计。	Chỉ hiện con số, không thấy ai đăng ký. Người truy cập được tính từ 20/10/2026.
+Apple로 계속하기	Continue with Apple	Appleで続ける	通过Apple继续	Tiếp tục với Apple
+Apple 로그인이 아직 설정되지 않았어요.	Sign in with Apple isn't set up yet.	Appleでサインインはまだ設定されていません。	尚未设置通过Apple登录。	Đăng nhập bằng Apple chưa được thiết lập.
+Apple 로그인을 취소했어요.	Sign in with Apple was cancelled.	Appleでサインインをキャンセルしました。	已取消通过Apple登录。	Đã hủy đăng nhập bằng Apple.
+Apple 로그인에 실패했어요. 다시 시도해주세요.	Sign in with Apple failed. Please try again.	Appleでサインインに失敗しました。もう一度お試しください。	通过Apple登录失败。请重试。	Đăng nhập bằng Apple thất bại. Vui lòng thử lại.
+Apple 정보를 가져오지 못했어요. 다시 시도해주세요.	Couldn't get your Apple info. Please try again.	Appleの情報を取得できませんでした。もう一度お試しください。	无法获取Apple信息。请重试。	Không lấy được thông tin Apple. Vui lòng thử lại.
+`;
 export default DICT;

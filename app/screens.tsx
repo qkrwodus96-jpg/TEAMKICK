@@ -37,7 +37,7 @@ import {SafetyPanel,BlockedList,ReportsAdmin,HelpCenter,type SafetyTarget} from 
 // 소셜로 처음 온 사람의 가입 동의 화면. 이 두 가지를 체크하기 전에는 계정을 만들지 않는다
 // (2026-09-25 — 예전에는 소셜로 들어오면 동의 없이 바로 가입됐다).
 export function SocialConsent({provider,onCancel}:{provider:string;onCancel:()=>void}){
- const label=({kakao:"카카오",google:"구글",naver:"네이버"} as Record<string,string>)[provider]??"소셜";
+ const label=({kakao:"카카오",google:"구글",naver:"네이버",apple:"Apple"} as Record<string,string>)[provider]??"소셜";
  const [agree,setAgree]=useState(false),[adult,setAdult]=useState(false),[busy,setBusy]=useState(false),[failure,setFailure]=useState(""),[legal,setLegal]=useState("");
  async function send(action:string){
   const res=await fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json"},credentials:"same-origin",body:JSON.stringify({action,agree,adult})});
@@ -75,7 +75,7 @@ export function SocialConsent({provider,onCancel}:{provider:string;onCancel:()=>
  </section>;
 }
 
-export function AuthPanel({onDemo,mailReady=true,kakaoReady=false,googleReady=false,naverReady=false,emailSignupEnabled=false,resetToken="",onResetCancel,inviteTeam=""}:{onDemo:()=>void;onResetCancel?:()=>void;inviteTeam?:string;emailSignupEnabled?:boolean;mailReady?:boolean;kakaoReady?:boolean;googleReady?:boolean;naverReady?:boolean;resetToken?:string}){
+export function AuthPanel({onDemo,mailReady=true,kakaoReady=false,googleReady=false,naverReady=false,appleReady=false,emailSignupEnabled=false,resetToken="",onResetCancel,inviteTeam=""}:{onDemo:()=>void;onResetCancel?:()=>void;inviteTeam?:string;emailSignupEnabled?:boolean;mailReady?:boolean;kakaoReady?:boolean;googleReady?:boolean;naverReady?:boolean;appleReady?:boolean;resetToken?:string}){
  const [mode,setMode]=useState(resetToken?"reset":"login"),[form,setForm]=useState<Record<string,string>>({email:"",password:"",password2:"",name:""});
  const [busy,setBusy]=useState(false),[failure,setFailure]=useState("");
  const [token,setToken]=useState(resetToken);
@@ -104,16 +104,17 @@ export function AuthPanel({onDemo,mailReady=true,kakaoReady=false,googleReady=fa
  return <section className="onboarding panel"><div className="auth-lang"><LangPicker compact/></div>{inviteTeam&&!resetToken&&<div className="task-box invite-note" role="status"><strong>{inviteTeam} 팀에서 초대했어요</strong><p className="small muted">로그인하거나 가입하면 바로 <b>{inviteTeam}</b> 가입 신청 창이 떠요. 주장이 승인하면 팀 공간이 열려요.</p></div>}
   <h2 className="view-heading">{signup?"팀킥 회원가입":forgot?"비밀번호 찾기":reset?"새 비밀번호 정하기":"팀킥 로그인"}</h2>
   <p className="small muted" style={{marginBottom:20,lineHeight:1.7}}>{signup?"가입한 뒤 팀을 등록하거나 소속 팀에 가입을 신청할 수 있어요.":forgot?"가입한 이메일로 재설정 링크를 보내드려요.":reset?"새로 쓸 비밀번호를 정해주세요. 다른 기기에서는 모두 로그아웃돼요.":socialOnly?"처음이시면 아래 소셜 로그인으로 시작하세요.":"가입한 이메일과 비밀번호로 로그인하세요."}</p>
-  {!forgot&&!reset&&socialOnly&&!(kakaoReady||googleReady||naverReady)&&<p className="error-bar" role="status">새 가입을 잠시 이용할 수 없어요. 잠시 후 다시 시도해주세요. 기존 이메일 계정은 아래에서 로그인할 수 있어요.</p>}
+  {!forgot&&!reset&&socialOnly&&!(kakaoReady||googleReady||naverReady||appleReady)&&<p className="error-bar" role="status">새 가입을 잠시 이용할 수 없어요. 잠시 후 다시 시도해주세요. 기존 이메일 계정은 아래에서 로그인할 수 있어요.</p>}
   {!forgot&&!reset&&<p className="data-note">기존에 사용한 로그인 수단으로 접속해야 같은 팀과 기록을 볼 수 있어요.</p>}
   {failure&&<p className="error-bar" role="alert">{failure}</p>}
   {sent&&<p className="data-note" role="status" style={{lineHeight:1.8}}>가입된 주소라면 재설정 링크를 보냈어요. 받은 편지함을 확인해주세요. 링크는 1시간 동안 한 번만 쓸 수 있어요.</p>}
-  {!forgot&&!reset&&(kakaoReady||googleReady||naverReady)&&<>
+  {!forgot&&!reset&&(kakaoReady||googleReady||naverReady||appleReady)&&<>
    {/* 세 단추가 서로 붙어 있어 한 덩어리로 보였다. 사이를 띄운다. */}
    <div className="social-login">
     {kakaoReady&&<a className="btn btn-kakao" href="/api/kakao">카카오로 시작하기</a>}
     {naverReady&&<a className="btn btn-naver" href="/api/naver">네이버로 시작하기</a>}
     {googleReady&&<a className="btn btn-google" href="/api/google">구글로 시작하기</a>}
+    {appleReady&&<a className="btn btn-apple" href="/api/apple">Apple로 계속하기</a>}
    </div>
    <p className="data-note" style={{textAlign:"center",margin:"16px 0 18px"}}>이미 이메일로 가입하셨다면</p>
   </>}
@@ -312,7 +313,7 @@ export function ImageField({title,current,kind,teamId,memberId,onSaved,disabled,
  </div>;
 }
 type PickedPlace={venue?:string;name?:string;address:string;lotAddress?:string;category?:string;lat?:number|string;lng?:number|string};
-const SOCIAL_LABEL:Record<string,string>={kakao:"카카오",google:"구글",naver:"네이버"};
+const SOCIAL_LABEL:Record<string,string>={kakao:"카카오",google:"구글",naver:"네이버",apple:"Apple"};
 // 혼자 있는 팀의 주장이면 탈퇴와 함께 팀이 해산된다(lib/model.ts dissolveTeam). 미리 알린다.
 const CAPTAIN_NOTE=" 다른 팀원이 없는 팀의 주장이라면 그 팀은 해산되고, 앞으로 잡힌 경기는 취소돼요.";
 // 탈퇴 조건(주장 인계 등)은 서버가 여기서 먼저 확인하고, 통과하면 사업자 로그인 주소를 준다.
@@ -346,6 +347,7 @@ function AdminUsers({u}:{u?:Row|null}){
    <div><dt>알림 켠 사람</dt><dd>{u.push}</dd></div>
    <div><dt>카카오</dt><dd>{u.kakao}</dd></div>
    <div><dt>네이버</dt><dd>{u.naver}</dd></div>
+   <div><dt>Apple</dt><dd>{u.apple??0}</dd></div>
    <div><dt>구글</dt><dd>{u.google}</dd></div>
    <div><dt>이메일</dt><dd>{u.local}</dd></div>
   </dl>

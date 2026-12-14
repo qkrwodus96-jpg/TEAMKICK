@@ -1,10 +1,21 @@
 # 팀킥 작업 상태
 
-최종 갱신: 2026-10-13
+최종 갱신: 2026-12-14
 
 상태 표기: `UNVERIFIED`(구현 여부 미확인) / `TODO` / `IN_PROGRESS` /
 `BLOCKED` / `DONE`(실제 실행 결과로 확인). 요구사항 본문은
 `PROJECT_CONTEXT.md`, 구조는 `ARCHITECTURE.md`를 본다.
+
+## T112 1.39.0 — Apple로 로그인(아이폰 앱 준비 1단계, 2026-12-14)
+
+- [x] `lib/apple.ts` + `app/api/apple/route.ts`: 구글·네이버와 같은 흐름. client_secret 은 .p8 키로 5분짜리 ES256 JWT, 회원 번호는 토큰 응답의 id_token(발급자·대상·만료 확인). **scope 없음**(이름·이메일 안 받음 → GET 으로 돌아와 Lax 쿠키 확인 가능).
+- [x] 탈퇴: 다시 로그인해 받은 토큰으로 `/auth/revoke`(App Store 5.1.1(v)). 동의 화면·정지 회피·백업·가입자 통계에 apple 추가.
+- [x] 단추 "Apple로 계속하기"(검정), 비밀 변수 4개(`APPLE_SERVICE_ID`·`APPLE_TEAM_ID`·`APPLE_KEY_ID`·`APPLE_PRIVATE_KEY`)가 다 있어야 보임. `/api/health` 에 `appleReady`.
+- [x] 처리방침(수집·연결 끊기·위탁·국외 이전·쿠키)·삭제 안내, LEGAL 2-34, `LEGAL_VERSION` 2026-12-14. 번역 5줄.
+- [x] 테스트 5개 → 253/253, tsc 통과, lint 94(시작과 같음). 로컬: 키 없이 `/api/apple` → "아직 설정되지 않았어요" 로 돌아옴.
+- [ ] **미검증**: 실제 Apple 로그인 성공 경로(이 환경은 Apple 접속 불가, 키도 없음). 사장님 개발자 계정·키가 생긴 뒤 운영에서 확인.
+- [ ] Apple 로고가 든 공식 단추 모양(휴먼 인터페이스 지침) — 아이폰 앱에서는 기본 단추(ASAuthorizationAppleIDButton)로.
+- 다음: T113 아이폰 앱 틀(WKWebView + 로그인은 ASWebAuthenticationSession + APNs 알림), GitHub Actions macOS 에서 빌드·TestFlight 업로드.
 
 ## T111 1.38.0 — 서비스 관리 가입자 통계(2026-10-20)
 

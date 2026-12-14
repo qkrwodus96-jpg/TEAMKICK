@@ -1,4 +1,5 @@
 import {config} from "./social";
+import {appleRevoke} from "./apple";
 
 // 탈퇴할 때 카카오·구글·네이버 쪽 연결도 끊는다.
 // 우리는 소셜 토큰을 저장하지 않는다(PROJECT_CONTEXT 4-4). 그래서 탈퇴할 때 그 사업자로
@@ -10,7 +11,8 @@ import {config} from "./social";
 // - 구글: POST https://oauth2.googleapis.com/revoke, 본문 token=<토큰>
 // - 네이버: https://nid.naver.com/oauth2.0/token?grant_type=delete&client_id&client_secret&access_token&service_provider=NAVER
 //   실패해도 200 이 올 수 있어 본문의 result 가 "success" 인지 본다.
-export type UnlinkProvider="kakao"|"google"|"naver";
+// - Apple: POST https://appleid.apple.com/auth/revoke (lib/apple.ts)
+export type UnlinkProvider="kakao"|"google"|"naver"|"apple";
 
 export async function unlink(provider:UnlinkProvider,accessToken:string):Promise<boolean>{
  if(provider==="kakao"){
@@ -24,6 +26,7 @@ export async function unlink(provider:UnlinkProvider,accessToken:string):Promise
   if(!res.ok)console.error("TeamKick unlink google",res.status);
   return res.ok;
  }
+ if(provider==="apple")return appleRevoke(accessToken);
  const c=config("naver");
  const params=new URLSearchParams({grant_type:"delete",client_id:c.id(),client_secret:c.secret(),access_token:accessToken,service_provider:"NAVER"});
  const res=await fetch("https://nid.naver.com/oauth2.0/token?"+params.toString(),{method:"POST"});

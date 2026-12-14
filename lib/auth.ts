@@ -212,13 +212,13 @@ export async function accountStats(now=Date.now()){
  const r=await db().prepare(`SELECT COUNT(*) AS total,
   SUM(CASE WHEN at>=? THEN 1 ELSE 0 END) AS new1,SUM(CASE WHEN at>=? THEN 1 ELSE 0 END) AS new7,SUM(CASE WHEN at>=? THEN 1 ELSE 0 END) AS new30,
   SUM(CASE WHEN seen_on>=? THEN 1 ELSE 0 END) AS active1,SUM(CASE WHEN seen_on>=? THEN 1 ELSE 0 END) AS active7,SUM(CASE WHEN seen_on>=? THEN 1 ELSE 0 END) AS active30,
-  SUM(CASE WHEN provider='kakao' THEN 1 ELSE 0 END) AS kakao,SUM(CASE WHEN provider='naver' THEN 1 ELSE 0 END) AS naver,
+  SUM(CASE WHEN provider='kakao' THEN 1 ELSE 0 END) AS kakao,SUM(CASE WHEN provider='naver' THEN 1 ELSE 0 END) AS naver,SUM(CASE WHEN provider='apple' THEN 1 ELSE 0 END) AS apple,
   SUM(CASE WHEN provider='google' THEN 1 ELSE 0 END) AS google,SUM(CASE WHEN provider='local' OR provider IS NULL THEN 1 ELSE 0 END) AS local
   FROM accounts`).bind(startOf(1),startOf(7),startOf(30),dayAgo(1),dayAgo(7),dayAgo(30)).first<Record<string,number|null>>();
  const p=await db().prepare("SELECT COUNT(DISTINCT account_id) AS n FROM push_subs").first<{n:number}>();
  const n=(k:string)=>Number(r?.[k]??0);
  return {total:n("total"),new1:n("new1"),new7:n("new7"),new30:n("new30"),active1:n("active1"),active7:n("active7"),active30:n("active30"),
-  kakao:n("kakao"),naver:n("naver"),google:n("google"),local:n("local"),push:Number(p?.n??0)};
+  kakao:n("kakao"),naver:n("naver"),google:n("google"),apple:n("apple"),local:n("local"),push:Number(p?.n??0)};
 }
 
 // 이 팀킥 계정이 그 사업자의 그 사람으로 가입한 것인지. 탈퇴 전에 본인 확인으로 쓴다.
@@ -392,7 +392,7 @@ export const SIGNUP_COOKIE="teamkick_signup";
 const SIGNUP_MINUTES=10;
 export const signupCookie=(token:string)=>SIGNUP_COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+SIGNUP_MINUTES*60;
 export const clearedSignupCookie=()=>SIGNUP_COOKIE+"=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
-export const SOCIAL_PROVIDERS=["kakao","google","naver"] as const;
+export const SOCIAL_PROVIDERS=["kakao","google","naver","apple"] as const;
 
 // 이미 가입한 사람인지. 카카오는 예전 열(kakao_id)에도 있을 수 있다.
 export async function socialAccountId(provider:string,subject:string){

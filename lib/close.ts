@@ -8,9 +8,10 @@ import {unlink,type UnlinkProvider} from "./unlink";
 // 2) 돌아오면 그 사업자 계정이 지금 로그인한 팀킥 계정과 같은 사람인지 본다.
 // 3) 팀킥에서 먼저 지운다(법적 의무). 4) 그다음 사업자 쪽 연결을 끊는다 — 실패해도 탈퇴는 끝난 것이고,
 //    직접 끊는 방법을 안내한다.
-const LABEL:Record<UnlinkProvider,string>={kakao:"카카오",google:"구글",naver:"네이버"};
+const LABEL:Record<UnlinkProvider,string>={kakao:"카카오",google:"구글",naver:"네이버",apple:"Apple"};
 const SETTINGS:Record<UnlinkProvider,string>={
- kakao:"카카오계정 > 연결된 서비스 관리",google:"구글 계정 > 보안 > 서드 파티 앱 및 서비스",naver:"네이버 내정보 > 보안설정 > 외부 사이트 연결 정보"};
+ kakao:"카카오계정 > 연결된 서비스 관리",google:"구글 계정 > 보안 > 서드 파티 앱 및 서비스",naver:"네이버 내정보 > 보안설정 > 외부 사이트 연결 정보",
+ apple:"아이폰 설정 > 내 이름 > 로그인 및 보안 > Apple로 로그인"};
 
 const conflict=(e:unknown)=>String(e).includes("revision_matches")||String(e).includes("CHECK constraint");
 

@@ -43,12 +43,13 @@ compile('lib/auth.ts','auth.mjs',s=>s.replace('import {env} from "cloudflare:wor
 compile('lib/signup-policy.ts','signup-policy.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;'));
 compile('lib/social.ts','social.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
 compile('lib/push.ts','push.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
-compile('app/api/health/route.ts','health.mjs',s=>s.replace('import {cronReady} from "@/lib/cron";','const cronReady=()=>true;').replace('import {pushReady} from "@/lib/push";','const pushReady=()=>true;').replace('import {socialReady} from "@/lib/social";','const socialReady=(p)=>p==="google";').replace('import {newsSource} from "@/lib/news-server";','const newsSource=()=>"hub";').replace('import {weatherReady} from "@/lib/weather-server";','const weatherReady=()=>true;').replace('import {APP_VERSION} from "@/lib/version";','const APP_VERSION="9.9.9";').replace('import {schemaStatus,BUILD} from "@/lib/schema";','const schemaStatus=async()=>globalThis.__teamkickTestSchema??{db:true,tables:{},error:""};const BUILD="test";').replace('import {storageReady} from "@/lib/images";','const storageReady=()=>true;').replace('import {placeSearchReady,mapKeyName} from "@/lib/places";','const placeSearchReady=()=>true;const mapKeyName=()=>"KAKAO_JS_KEY";').replace('import {mailReady,mailAccount,fromDomain} from "@/lib/mail";','const mailReady=()=>true;const mailAccount=async()=>"ok";const fromDomain=()=>"teamkick.co.kr";').replace('import {hashPassword,currentUser} from "@/lib/auth";','const hashPassword=async()=>"";const currentUser=async()=>globalThis.__teamkickTestIdentity;').replace('import {kakaoReady,kakaoSecretSet} from "@/lib/kakao";','const kakaoReady=()=>true;const kakaoSecretSet=()=>true;').replace('import {ownerCodeFromEnv} from "@/lib/owner-config";','const ownerCodeFromEnv=()=>true;').replace('"@/lib/store"','"./store.mjs"'));
+compile('app/api/health/route.ts','health.mjs',s=>s.replace('import {cronReady} from "@/lib/cron";','const cronReady=()=>true;').replace('import {pushReady} from "@/lib/push";','const pushReady=()=>true;').replace('import {socialReady} from "@/lib/social";','const socialReady=(p)=>p==="google";').replace('import {appleReady} from "@/lib/apple";','const appleReady=()=>false;').replace('import {newsSource} from "@/lib/news-server";','const newsSource=()=>"hub";').replace('import {weatherReady} from "@/lib/weather-server";','const weatherReady=()=>true;').replace('import {APP_VERSION} from "@/lib/version";','const APP_VERSION="9.9.9";').replace('import {schemaStatus,BUILD} from "@/lib/schema";','const schemaStatus=async()=>globalThis.__teamkickTestSchema??{db:true,tables:{},error:""};const BUILD="test";').replace('import {storageReady} from "@/lib/images";','const storageReady=()=>true;').replace('import {placeSearchReady,mapKeyName} from "@/lib/places";','const placeSearchReady=()=>true;const mapKeyName=()=>"KAKAO_JS_KEY";').replace('import {mailReady,mailAccount,fromDomain} from "@/lib/mail";','const mailReady=()=>true;const mailAccount=async()=>"ok";const fromDomain=()=>"teamkick.co.kr";').replace('import {hashPassword,currentUser} from "@/lib/auth";','const hashPassword=async()=>"";const currentUser=async()=>globalThis.__teamkickTestIdentity;').replace('import {kakaoReady,kakaoSecretSet} from "@/lib/kakao";','const kakaoReady=()=>true;const kakaoSecretSet=()=>true;').replace('import {ownerCodeFromEnv} from "@/lib/owner-config";','const ownerCodeFromEnv=()=>true;').replace('"@/lib/store"','"./store.mjs"'));
 compile('lib/backup.ts','backup.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"').replace('"./schema"','"./schema.mjs"').replace('"./store"','"./store.mjs"'));
 compile('app/api/backup/route.ts','backup-api.mjs',s=>s.replace('import {currentUser} from "@/lib/auth";','const currentUser=async()=>globalThis.__teamkickTestIdentity;').replace('import {ensureSchema} from "@/lib/schema";','const ensureSchema=async()=>{};').replace('"@/lib/store"','"./store.mjs"').replace('"@/lib/model"','"./model.mjs"').replace('"@/lib/backup"','"./backup.mjs"'));
 compile('app/api/auth/route.ts','auth-api.mjs',s=>s.replace('"@/lib/signup-policy"','"./signup-policy.mjs"').replace('import {signUp,signIn,signOut,sessionCookie,clearedCookie,requestPasswordReset,resetPassword,limit,clientKey,verifyEmail,resendVerification,currentUser,completeSocialSignup,cancelSocialSignup,clearedSignupCookie} from "@/lib/auth";','const completeSocialSignup=async()=>({user:{userId:"u",fullName:"새 사람"},token:"t"});const cancelSocialSignup=async()=>{};const clearedSignupCookie=()=>"";const signUp=async()=>{(globalThis.__teamkickSignups??=[]).push(1);return {user:{userId:"u",fullName:"새 사람"},token:"t",verificationSent:false}};const signIn=async()=>({user:{userId:"u",fullName:"기존 사람"},token:"t"});const signOut=async()=>{};const sessionCookie=()=>"";const clearedCookie=()=>"";const requestPasswordReset=async()=>{};const resetPassword=async()=>({user:{userId:"u",fullName:"기존 사람"},token:"t"});const limit=async()=>{};const clientKey=()=>"k";const verifyEmail=async()=>{};const resendVerification=async()=>true;const currentUser=async()=>globalThis.__teamkickTestIdentity;').replace('import {ensureSchema} from "@/lib/schema";','const ensureSchema=async()=>{};').replace('import {kakaoReady} from "@/lib/kakao";','const kakaoReady=()=>!!globalThis.__teamkickSocial;').replace('import {socialReady} from "@/lib/social";','const socialReady=()=>false;').replace('"@/lib/model"','"./model.mjs"'));
-compile('app/api/app/route.ts','api.mjs',s=>s.replace('"@/lib/signup-policy"','"./signup-policy.mjs"').replace('"@/lib/chat-server"','"./chat-server.mjs"').replace('import {socialReady} from "@/lib/social";','const socialReady=()=>true;').replace('import {wakeDevices,devicesAmong,pushReady} from "@/lib/push";','const wakeDevices=async(ids)=>{(globalThis.__teamkickTestWoken??=[]).push(...ids);const hook=globalThis.__teamkickTestWake;if(hook)return hook(ids);return {sent:ids.length,failed:0,results:[]}};const devicesAmong=async(ids)=>ids.filter(x=>(globalThis.__teamkickTestDevices??[]).includes(x)).length;const pushReady=()=>true;').replace('import {currentUser,currentUserCached,accountExists,closeAccount,clearedCookie,accountStats} from "@/lib/auth";','const accountStats=async()=>globalThis.__teamkickTestUserStats??{total:0};const currentUser=async()=>globalThis.__teamkickTestIdentity;const currentUserCached=currentUser;const accountExists=async(x)=>(globalThis.__teamkickTestAccounts??[]).includes(x);const closeAccount=async()=>{};const clearedCookie=()=>"";').replace('import {storageReady} from "@/lib/images";','const storageReady=()=>true;').replace('import {placeSearchReady,mapJsKey} from "@/lib/places";','const placeSearchReady=()=>true;const mapJsKey=()=>"";').replace('import {mailReady} from "@/lib/mail";','const mailReady=()=>true;').replace('import {ensureSchema} from "@/lib/schema";','const ensureSchema=async()=>{};').replace('import {kakaoReady} from "@/lib/kakao";','const kakaoReady=()=>true;').replace('"@/lib/store"','"./store.mjs"').replace('"@/lib/model"','"./model.mjs"').replace('"@/lib/owner-config"','"./owner-config.mjs"'));
-compile('lib/unlink.ts','unlink.mjs',s=>s.replace('"./social"','"./social.mjs"'));
+compile('app/api/app/route.ts','api.mjs',s=>s.replace('"@/lib/signup-policy"','"./signup-policy.mjs"').replace('"@/lib/chat-server"','"./chat-server.mjs"').replace('import {socialReady} from "@/lib/social";','const socialReady=()=>true;').replace('import {appleReady} from "@/lib/apple";','const appleReady=()=>false;').replace('import {wakeDevices,devicesAmong,pushReady} from "@/lib/push";','const wakeDevices=async(ids)=>{(globalThis.__teamkickTestWoken??=[]).push(...ids);const hook=globalThis.__teamkickTestWake;if(hook)return hook(ids);return {sent:ids.length,failed:0,results:[]}};const devicesAmong=async(ids)=>ids.filter(x=>(globalThis.__teamkickTestDevices??[]).includes(x)).length;const pushReady=()=>true;').replace('import {currentUser,currentUserCached,accountExists,closeAccount,clearedCookie,accountStats} from "@/lib/auth";','const accountStats=async()=>globalThis.__teamkickTestUserStats??{total:0};const currentUser=async()=>globalThis.__teamkickTestIdentity;const currentUserCached=currentUser;const accountExists=async(x)=>(globalThis.__teamkickTestAccounts??[]).includes(x);const closeAccount=async()=>{};const clearedCookie=()=>"";').replace('import {storageReady} from "@/lib/images";','const storageReady=()=>true;').replace('import {placeSearchReady,mapJsKey} from "@/lib/places";','const placeSearchReady=()=>true;const mapJsKey=()=>"";').replace('import {mailReady} from "@/lib/mail";','const mailReady=()=>true;').replace('import {ensureSchema} from "@/lib/schema";','const ensureSchema=async()=>{};').replace('import {kakaoReady} from "@/lib/kakao";','const kakaoReady=()=>true;').replace('"@/lib/store"','"./store.mjs"').replace('"@/lib/model"','"./model.mjs"').replace('"@/lib/owner-config"','"./owner-config.mjs"'));
+compile('lib/apple.ts','apple.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
+compile('lib/unlink.ts','unlink.mjs',s=>s.replace('"./social"','"./social.mjs"').replace('"./apple"','"./apple.mjs"'));
 compile('lib/store-some.ts','store-some.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
 compile('lib/chat-server.ts','chat-server.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
 compile('lib/cron.ts','cron.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;'));
@@ -80,6 +81,7 @@ const social=await import(path.join(runtime,'social.mjs'));
 const screens=await import(path.join(runtime,'screens-bits.mjs'));
 const api=await import(path.join(runtime,'api.mjs'));
 const unlinkLib=await import(path.join(runtime,'unlink.mjs'));
+const apple=await import(path.join(runtime,'apple.mjs'));
 const closeLib=await import(path.join(runtime,'close.mjs'));
 const chatServer=await import(path.join(runtime,'chat-server.mjs'));
 const modelLib=await import(path.join(runtime,'model.mjs'));
@@ -4783,7 +4785,7 @@ test('1.38 가입자 통계: 숫자만, 한국 날짜 기준 기간, 마지막 �
   assert.equal(seen,'2026-10-20','시각 없이 한국 날짜만');
   db.prepare("INSERT INTO push_subs(id,account_id,endpoint,p256dh,auth,at) VALUES('p1',?,'https://push.test/1','k','a',?),('p2',?,'https://push.test/2','k','a',?)").run(today.user.userId,iso(T),today.user.userId,iso(T));
   const s=await auth.accountStats(T);
-  assert.deepEqual(s,{total:5,new1:1,new7:3,new30:4,active1:1,active7:2,active30:3,kakao:1,naver:0,google:1,local:3,push:1});
+  assert.deepEqual(s,{total:5,new1:1,new7:3,new30:4,active1:1,active7:2,active30:3,kakao:1,naver:0,google:1,apple:0,local:3,push:1});
   assert.ok(Object.values(s).every(x=>typeof x==='number'),'이름·이메일 없이 숫자만');
   // 한국 날짜 경계: UTC 로는 10/20 16시지만 한국은 10/21 새벽 1시다.
   await auth.currentUser(cookieRequest(mid.token),Date.parse('2026-10-20T16:00:00Z'));
@@ -4805,4 +4807,109 @@ test('1.38 가입자 통계는 운영자 화면에만 실린다',async()=>{
     assert.equal(out.userStats,null,who.name+'에게는 가입자 통계를 보내지 않는다');
   }
   delete globalThis.__teamkickTestUserStats;globalThis.__teamkickTestIdentity=null;
+});
+
+// --- 1.39 Apple로 로그인 ---
+const APPLE_VARS=async()=>{
+  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const der=Buffer.from(await crypto.subtle.exportKey('pkcs8',pair.privateKey)).toString('base64');
+  const pem='-----BEGIN PRIVATE KEY-----\n'+der.match(/.{1,64}/g).join('\n')+'\n-----END PRIVATE KEY-----';
+  return {pair,pem,vars:{APPLE_SERVICE_ID:'kr.co.teamkick.web',APPLE_TEAM_ID:'TEAM123456',APPLE_KEY_ID:'KEY1234567',APPLE_PRIVATE_KEY:pem}};
+};
+async function withApple(vars,run){
+  const env=globalThis.__teamkickTestEnv;Object.assign(env,vars);
+  try{return await run()}finally{for(const k of Object.keys(vars))delete env[k]}
+}
+const fakeIdToken=claims=>'h.'+Buffer.from(JSON.stringify(claims)).toString('base64url')+'.s';
+
+test('1.39 Apple 로그인은 네 값이 다 있어야 켜지고, 이름·이메일을 요청하지 않는다',async()=>{
+  const {vars}=await APPLE_VARS();
+  assert.equal(apple.appleReady(),false);
+  assert.throws(()=>apple.appleAuthorizeUrl('https://teamkick.co.kr','s'),/설정되지 않았어요/);
+  for(const k of Object.keys(vars)){
+    const some={...vars};delete some[k];
+    await withApple(some,()=>assert.equal(apple.appleReady(),false,k+' 가 빠지면 꺼져 있어야 한다'));
+  }
+  await withApple(vars,()=>{
+    assert.equal(apple.appleReady(),true);
+    const u=new URL(apple.appleAuthorizeUrl('https://teamkick.co.kr','state-a'));
+    assert.equal(u.origin+u.pathname,'https://appleid.apple.com/auth/authorize');
+    assert.equal(u.searchParams.get('client_id'),'kr.co.teamkick.web');
+    assert.equal(u.searchParams.get('redirect_uri'),'https://teamkick.co.kr/api/apple');
+    assert.equal(u.searchParams.get('state'),'state-a');
+    assert.equal(u.searchParams.get('response_mode'),'query','scope 가 없어야 GET 으로 돌아와 쿠키 확인이 된다');
+    assert.equal(u.searchParams.get('scope'),null,'이름·이메일을 요청하지 않는다');
+  });
+});
+
+test('1.39 Apple client_secret 은 .p8 키로 서명한 5분짜리 ES256 JWT 다',async()=>{
+  const {pair,pem,vars}=await APPLE_VARS();
+  // 비밀 변수 입력 창에 줄바꿈이 \n 글자로 들어간 경우도 받아 준다.
+  for(const key of [pem,pem.replace(/\n/g,'\\n')]){
+    await withApple({...vars,APPLE_PRIVATE_KEY:key},async()=>{
+      const now=Date.UTC(2026,11,14,3,0,0);
+      const jwt=await apple.appleClientSecret(now);
+      const [h,p,sig]=jwt.split('.');
+      assert.deepEqual(JSON.parse(Buffer.from(h,'base64url')),{alg:'ES256',kid:'KEY1234567',typ:'JWT'});
+      const body=JSON.parse(Buffer.from(p,'base64url'));
+      assert.equal(body.iss,'TEAM123456');assert.equal(body.sub,'kr.co.teamkick.web');
+      assert.equal(body.aud,'https://appleid.apple.com');
+      assert.equal(body.iat,now/1000);assert.equal(body.exp-body.iat,300);
+      const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pair.publicKey,Buffer.from(sig,'base64url'),new TextEncoder().encode(h+'.'+p));
+      assert.ok(ok,'공개키로 서명이 맞아야 한다');
+    });
+  }
+  await withApple({...vars,APPLE_PRIVATE_KEY:'-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----'},async()=>
+    await assert.rejects(()=>apple.appleClientSecret(),/설정을 확인해야 해요/));
+});
+
+test('1.39 Apple id_token 은 발급자·대상·만료를 확인하고 회원 번호만 쓴다',async()=>{
+  const {vars}=await APPLE_VARS();
+  await withApple(vars,()=>{
+    const now=Date.UTC(2026,11,14);
+    const good={iss:'https://appleid.apple.com',aud:'kr.co.teamkick.web',exp:now/1000+600,sub:'001234.abcdef.0123',email:'x@privaterelay.appleid.com'};
+    assert.deepEqual(apple.readAppleIdToken(fakeIdToken(good),now),{id:'001234.abcdef.0123',nickname:'팀원'},'이메일은 쓰지 않는다');
+    for(const bad of [{...good,aud:'other.app'},{...good,iss:'https://evil.example'},{...good,exp:now/1000-1},{...good,sub:''}])
+      assert.throws(()=>apple.readAppleIdToken(fakeIdToken(bad),now),/가져오지 못했어요/);
+    assert.throws(()=>apple.readAppleIdToken('garbage',now),/가져오지 못했어요/);
+  });
+});
+
+test('1.39 Apple 토큰 교환·연결 끊기 요청 모양',async()=>{
+  const {vars}=await APPLE_VARS();const real=globalThis.fetch;const calls=[];
+  await withApple(vars,async()=>{
+    try{
+      const id=fakeIdToken({iss:'https://appleid.apple.com',aud:'kr.co.teamkick.web',exp:Date.now()/1000+600,sub:'apple-sub-1'});
+      globalThis.fetch=async(url,init)=>{calls.push({url:String(url),body:new URLSearchParams(init.body)});return {ok:true,status:200,json:async()=>({access_token:'AT',id_token:id})}};
+      const out=await apple.appleExchange('CODE','https://teamkick.co.kr');
+      assert.deepEqual(out,{accessToken:'AT',person:{id:'apple-sub-1',nickname:'팀원'}});
+      assert.equal(calls[0].url,'https://appleid.apple.com/auth/token');
+      assert.equal(calls[0].body.get('grant_type'),'authorization_code');
+      assert.equal(calls[0].body.get('code'),'CODE');
+      assert.equal(calls[0].body.get('redirect_uri'),'https://teamkick.co.kr/api/apple');
+      assert.equal(calls[0].body.get('client_secret').split('.').length,3);
+      assert.equal(await unlinkLib.unlink('apple','AT'),true);
+      assert.equal(calls[1].url,'https://appleid.apple.com/auth/revoke');
+      assert.equal(calls[1].body.get('token'),'AT');
+      assert.equal(calls[1].body.get('token_type_hint'),'access_token');
+      globalThis.fetch=async()=>({ok:true,status:200,json:async()=>({access_token:'AT'})});
+      await assert.rejects(()=>apple.appleExchange('CODE','https://teamkick.co.kr'),/실패했어요/,'id_token 이 없으면 실패');
+      globalThis.fetch=async()=>({ok:false,status:400,json:async()=>({error:'invalid_grant'})});
+      await assert.rejects(()=>apple.appleExchange('CODE','https://teamkick.co.kr'),/실패했어요/);
+      assert.equal(await unlinkLib.unlink('apple','AT'),false);
+    }finally{globalThis.fetch=real}
+  });
+});
+
+test('1.39 Apple 가입도 동의 화면을 거치고, 같은 번호면 같은 계정이다',async()=>{
+  const t=await auth.startSocialSignup('apple','apple-sub-9','팀원');
+  assert.ok(t);
+  const a=await auth.signInWithSocial('apple','apple-sub-9','팀원');
+  const b=await auth.signInWithSocial('apple','apple-sub-9','다른 이름');
+  assert.equal(a.user.userId,b.user.userId);
+  assert.equal(await auth.socialAccountId('apple','apple-sub-9'),a.user.userId);
+  assert.equal(await auth.socialAccountId('google','apple-sub-9'),null,'제공자가 다르면 다른 사람');
+  assert.ok(legal.PRIVACY.includes('Apple (미국)'),'국외 이전에 Apple 이 적혀 있어야 한다');
+  assert.ok(legal.PRIVACY.includes('Apple: 아이폰 설정'),'연결 끊는 방법이 적혀 있어야 한다');
+  assert.ok(legal.DELETE_GUIDE.includes('Apple'),'계정 삭제 안내에도 적혀 있어야 한다');
 });

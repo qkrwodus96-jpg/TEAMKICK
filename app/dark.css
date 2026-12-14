@@ -123,6 +123,7 @@ html[data-theme="dark"] .bottom-nav button.active{color:#a0e4c3}
 }
 html[data-theme="dark"] .btn-naver{background:#03c75a;color:#fff;border:none}
 html[data-theme="dark"] .btn-google{background:var(--card);color:#dcdcdc;border:1px solid #474747}
+html[data-theme="dark"] .btn-apple{background:#000;color:#fff;border:none}
 html[data-theme="dark"] .brand-mark-svg{background:#000}
 html[data-theme="dark"] .btn-kakao{background:#fee500;color:#f4f1d9;border:none}
 html[data-theme="dark"] .btn-kakao:hover{background:#f5dc00}

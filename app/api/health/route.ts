@@ -8,6 +8,7 @@ import {kakaoReady,kakaoSecretSet} from "@/lib/kakao";
 import {ownerCodeFromEnv} from "@/lib/owner-config";
 import {pushReady} from "@/lib/push";
 import {socialReady} from "@/lib/social";
+import {appleReady} from "@/lib/apple";
 import {newsSource} from "@/lib/news-server";
 import {weatherReady} from "@/lib/weather-server";
 import {load} from "@/lib/store";
@@ -64,6 +65,7 @@ export async function GET(req:Request){
   kakaoSecret:kakaoSecretSet()?"set":"missing",
   googleReady:socialReady("google"),
   naverReady:socialReady("naver"),
+  appleReady:appleReady(),
   ownerSetupCode:ownerCodeFromEnv()?"env":"built-in",
   pushReady:pushReady(),
   // 축구 소식: hub(NAVER API HUB 키) / developers(예전 개발자센터 키) / none

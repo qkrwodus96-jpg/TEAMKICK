@@ -1,0 +1,48 @@
+name: Email signup switch
+
+# 이메일 새 가입을 잠깐 켜고 끄는 버튼(심사용 계정을 만들 때 등). 운영 Cloudflare 의
+# EMAIL_SIGNUP_ENABLED 비밀 변수만 바꾼다. 정확히 "true" 일 때만 가입이 열린다(lib/signup-policy.ts).
+# 켠 뒤에는 꼭 다시 off 로 실행한다 — 켜져 있는 동안은 누구나 이메일로 가입할 수 있다.
+on:
+  workflow_dispatch:
+    inputs:
+      signup:
+        description: "on = 이메일 가입 열기, off = 닫기"
+        required: true
+        type: choice
+        options: ["off", "on"]
+        default: "off"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-deploy
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable pnpm (packageManager)
+        run: corepack enable && pnpm --version
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Switch
+        env:
+          VALUE: ${{ github.event.inputs.signup == 'on' && 'true' || 'false' }}
+        run: |
+          printf '%s' "$VALUE" | node node_modules/wrangler/bin/wrangler.js secret put EMAIL_SIGNUP_ENABLED --name teamkick
+          echo "EMAIL_SIGNUP_ENABLED=$VALUE"
+      - name: Check
+        run: |
+          sleep 15
+          curl -s https://teamkick.co.kr/api/app | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log("emailSignupEnabled:",JSON.parse(s).emailSignupEnabled))'

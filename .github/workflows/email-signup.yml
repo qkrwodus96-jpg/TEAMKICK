@@ -2,6 +2,7 @@ name: Email signup switch
 
 # 이메일 새 가입을 잠깐 켜고 끄는 버튼(심사용 계정을 만들 때 등). 운영 Cloudflare 의
 # EMAIL_SIGNUP_ENABLED 비밀 변수만 바꾼다. 정확히 "true" 일 때만 가입이 열린다(lib/signup-policy.ts).
+# Cloudflare 화면에 같은 이름의 "일반 텍스트" 변수가 있으면 막힌다(code 10053) — 그때는 화면에서 그 변수를 지운 뒤 쓴다.
 # 켠 뒤에는 꼭 다시 off 로 실행한다 — 켜져 있는 동안은 누구나 이메일로 가입할 수 있다.
 on:
   workflow_dispatch:

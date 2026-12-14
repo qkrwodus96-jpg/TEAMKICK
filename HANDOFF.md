@@ -22,6 +22,9 @@
   - 웹을 그대로 감싸기만 하면 4.2(최소 기능)로 반려될 위험 → 기본 알림(APNs)·기본 공유·Apple 로그인 단추를 앱에 넣는다.
   - 구글은 앱 속 웹보기(WKWebView)에서 로그인을 막는다(disallowed_useragent) → 소셜 로그인은 ASWebAuthenticationSession 으로 열고, 끝나면 한 번 쓰는 코드로 앱 웹보기에 로그인을 넘긴다(서버에 넘기기 주소 필요).
   - APNs 를 Workers 에서 직접 보낼 수 있는지(HTTP/2)는 구현 때 공식 문서로 확인.
+- 심사용 계정: 사장님이 Cloudflare 화면에서 `EMAIL_SIGNUP_ENABLED` 를 true → 가입·팀 승인 → false 로 직접 처리(2026-12-14, 운영에서 켜짐·꺼짐 확인).
+  GitHub Actions **Email signup switch**(PR #94)는 이 변수가 화면의 "일반 텍스트" 변수로 있어 Cloudflare 가 막음(code 10053, 같은 이름 사용 중).
+  쓰려면 화면에서 그 변수를 한 번 지워야 한다. 지우기 전에는 사장님이 화면에서 직접 바꾼다.
 - 사장님 할 일: 애플 개발자 프로그램 가입(개인, 연 $99, 승인까지 며칠~2주 걸릴 수 있음) → Team ID 알려주기, 키는 Cloudflare·GitHub 비밀에 직접.
 
 ### 2026-10-20 (64) 1.38.0 서비스 관리 가입자 통계 (TASKS T111)

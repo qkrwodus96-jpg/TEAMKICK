@@ -1,6 +1,6 @@
 # TEAMKICK 작업 인계
 
-최종 갱신: 2026-12-14
+최종 갱신: 2026-12-15
 작업 폴더: `/home/user/TEAMKICK`
 브랜치: `claude/fervent-galileo-8sulep` (main 에 합치면 Cloudflare 로 자동 배포)
 미커밋 변경: 없음
@@ -12,6 +12,21 @@
 
 - **팀이 수천 개가 되기 전에 "팀별로 나눠 읽기"를 한다.** 지금은 요청마다 공용 문서 전체를 한 번에 읽는다(1.24·1.25 로 줄였을 뿐). Cloudflare 로 옮길 때 팀별 SELECT 로 바꾼다 — 자세한 내용은 `ARCHITECTURE.md` "저장과 동시성".
 - 차단/신고는 1.26.0 에서 넣었다(TASKS T90). 두 기기 확인은 기기가 생기면.
+
+### 2026-12-15 (68) 애플 승인 전에 미리 해 둔 것 (TASKS T113)
+- 사장님 "너가 할거 미리 다해놔줘". 애플 개발자 결제 완료, 승인 대기(~48시간).
+- 소셜 로그인 넘김(`lib/handoff.ts`, `app/api/handoff/route.ts`, 각 로그인 경로, Swift `startSystemLogin`). 구글 버튼 다시 보임.
+  열쇠는 `schema_meta` id=4(첫 사용 때 생성). 앱 쿠키 `teamkick_app`(Path=/api, 10분)는 `?app=` 이 있을 때만, 웹 로그인 시작 때는 지운다.
+- 로컬 검증: 테스트 255/255, tsc 통과. iOS 빌드는 GitHub 맥 실행 결과로 확인(아래 PR 참고). 기기 로그인 왕복은 TestFlight 에서.
+- 출시 흐름 `.github/workflows/ios-release.yml` 와 `docs/store/ios.md` 준비. 승인 뒤 사장님 할 일은 ios.md 2장.
+
+### 2026-12-15 (67) 아이폰 앱 1단계 (TASKS T113)
+- `ios/` 앱 틀 + `app/native.tsx` 다리 + `.github/workflows/ios-build.yml`. PR #96 병합·배포.
+- **외부 검증**: GitHub 맥(macos-15)에서 시뮬레이터·실기기 빌드 성공(서명 없이). 시뮬레이터에서 운영 사이트를 띄워
+  아이폰 기본 탭 표시·웹 아래 탭 숨김·"홈 화면에 추가" 숨김·구글 버튼 숨김(카카오·네이버·이메일은 보임) 확인(run 49565911344).
+  화면 사진은 Artifacts `ios-screens`, 또는 로그의 SHOT-BEGIN 블록(base64) — 이 환경은 Artifacts 다운로드가 막혀 로그로 본다.
+- 미검증: 로그인 뒤 탭 전환·빨간 숫자, 카카오/네이버 로그인 왕복(앱 안), 사진 올리기, 실제 아이폰.
+- 사장님: 애플 개발자 가입 진행 중(웹, 개인). 아이폰 없음 → 실기기 확인은 TestFlight 로 팀원에게.
 
 ### 2026-12-15 (66) 스토어 이미지 깔끔하게 + Play Console 입력 중
 - 사장님이 Play Console 대시보드 항목(앱 액세스·콘텐츠 등급·대상 연령·데이터 보안·금융 기능·판매자 상태·스토어 설정)을 채우는 중. 다음은 기본 스토어 등록정보 → 비공개 테스트.

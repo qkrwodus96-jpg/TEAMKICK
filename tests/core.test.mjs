@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import {DatabaseSync} from 'node:sqlite';
+import {createHash} from 'node:crypto';
 
 // Run the real domain, repository and API code with a local SQLite-backed D1
 // adapter and an explicit test identity provider. No live service is contacted.
@@ -49,6 +50,7 @@ compile('app/api/backup/route.ts','backup-api.mjs',s=>s.replace('import {current
 compile('app/api/auth/route.ts','auth-api.mjs',s=>s.replace('"@/lib/signup-policy"','"./signup-policy.mjs"').replace('import {signUp,signIn,signOut,sessionCookie,clearedCookie,requestPasswordReset,resetPassword,limit,clientKey,verifyEmail,resendVerification,currentUser,completeSocialSignup,cancelSocialSignup,clearedSignupCookie} from "@/lib/auth";','const completeSocialSignup=async()=>({user:{userId:"u",fullName:"새 사람"},token:"t"});const cancelSocialSignup=async()=>{};const clearedSignupCookie=()=>"";const signUp=async()=>{(globalThis.__teamkickSignups??=[]).push(1);return {user:{userId:"u",fullName:"새 사람"},token:"t",verificationSent:false}};const signIn=async()=>({user:{userId:"u",fullName:"기존 사람"},token:"t"});const signOut=async()=>{};const sessionCookie=()=>"";const clearedCookie=()=>"";const requestPasswordReset=async()=>{};const resetPassword=async()=>({user:{userId:"u",fullName:"기존 사람"},token:"t"});const limit=async()=>{};const clientKey=()=>"k";const verifyEmail=async()=>{};const resendVerification=async()=>true;const currentUser=async()=>globalThis.__teamkickTestIdentity;').replace('import {ensureSchema} from "@/lib/schema";','const ensureSchema=async()=>{};').replace('import {kakaoReady} from "@/lib/kakao";','const kakaoReady=()=>!!globalThis.__teamkickSocial;').replace('import {socialReady} from "@/lib/social";','const socialReady=()=>false;').replace('"@/lib/model"','"./model.mjs"'));
 compile('app/api/app/route.ts','api.mjs',s=>s.replace('"@/lib/signup-policy"','"./signup-policy.mjs"').replace('"@/lib/chat-server"','"./chat-server.mjs"').replace('import {socialReady} from "@/lib/social";','const socialReady=()=>true;').replace('import {appleReady} from "@/lib/apple";','const appleReady=()=>false;').replace('import {wakeDevices,devicesAmong,pushReady} from "@/lib/push";','const wakeDevices=async(ids)=>{(globalThis.__teamkickTestWoken??=[]).push(...ids);const hook=globalThis.__teamkickTestWake;if(hook)return hook(ids);return {sent:ids.length,failed:0,results:[]}};const devicesAmong=async(ids)=>ids.filter(x=>(globalThis.__teamkickTestDevices??[]).includes(x)).length;const pushReady=()=>true;').replace('import {currentUser,currentUserCached,accountExists,closeAccount,clearedCookie,accountStats} from "@/lib/auth";','const accountStats=async()=>globalThis.__teamkickTestUserStats??{total:0};const currentUser=async()=>globalThis.__teamkickTestIdentity;const currentUserCached=currentUser;const accountExists=async(x)=>(globalThis.__teamkickTestAccounts??[]).includes(x);const closeAccount=async()=>{};const clearedCookie=()=>"";').replace('import {storageReady} from "@/lib/images";','const storageReady=()=>true;').replace('import {placeSearchReady,mapJsKey} from "@/lib/places";','const placeSearchReady=()=>true;const mapJsKey=()=>"";').replace('import {mailReady} from "@/lib/mail";','const mailReady=()=>true;').replace('import {ensureSchema} from "@/lib/schema";','const ensureSchema=async()=>{};').replace('import {kakaoReady} from "@/lib/kakao";','const kakaoReady=()=>true;').replace('"@/lib/store"','"./store.mjs"').replace('"@/lib/model"','"./model.mjs"').replace('"@/lib/owner-config"','"./owner-config.mjs"'));
 compile('lib/apple.ts','apple.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
+compile('lib/handoff.ts','handoff.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
 compile('lib/unlink.ts','unlink.mjs',s=>s.replace('"./social"','"./social.mjs"').replace('"./apple"','"./apple.mjs"'));
 compile('lib/store-some.ts','store-some.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
 compile('lib/chat-server.ts','chat-server.mjs',s=>s.replace('import {env} from "cloudflare:workers";','const env=globalThis.__teamkickTestEnv;').replace('"./model"','"./model.mjs"'));
@@ -82,6 +84,7 @@ const screens=await import(path.join(runtime,'screens-bits.mjs'));
 const api=await import(path.join(runtime,'api.mjs'));
 const unlinkLib=await import(path.join(runtime,'unlink.mjs'));
 const apple=await import(path.join(runtime,'apple.mjs'));
+const handoff=await import(path.join(runtime,'handoff.mjs'));
 const closeLib=await import(path.join(runtime,'close.mjs'));
 const chatServer=await import(path.join(runtime,'chat-server.mjs'));
 const modelLib=await import(path.join(runtime,'model.mjs'));
@@ -4912,4 +4915,36 @@ test('1.39 Apple 가입도 동의 화면을 거치고, 같은 번호면 같은 �
   assert.ok(legal.PRIVACY.includes('Apple (미국)'),'국외 이전에 Apple 이 적혀 있어야 한다');
   assert.ok(legal.PRIVACY.includes('Apple: 아이폰 설정'),'연결 끊는 방법이 적혀 있어야 한다');
   assert.ok(legal.DELETE_GUIDE.includes('Apple'),'계정 삭제 안내에도 적혀 있어야 한다');
+});
+
+// 아이폰 앱 로그인 넘김(T113). 코드가 새어도 verifier 없이는 못 쓰고, 2분이 지나거나 한 글자라도 바뀌면 거절한다.
+test('아이폰 앱 로그인 넘김 코드는 verifier 가 맞고 2분 안일 때만 풀린다',async()=>{
+  const old=globalThis.__teamkickTestEnv.DB;localDatabase();
+  try{
+    const verifier='v'.repeat(10)+'_-'+'A1b2C3d4E5'.repeat(4);
+    const challenge=Buffer.from(createHash('sha256').update(verifier).digest()).toString('base64url');
+    assert.equal(challenge.length,43);
+    const code=await handoff.makeHandoff('google','sub-1','홍길동',challenge,NOW);
+    assert.match(code,/^[A-Za-z0-9_-]+$/);
+    assert.ok(!code.includes('sub-1')&&!Buffer.from(code,'base64url').toString().includes('sub-1'),'회원 번호가 코드에 그대로 보이면 안 된다');
+    assert.deepEqual(await handoff.redeemHandoff(code,verifier,NOW+60e3),{provider:'google',subject:'sub-1',name:'홍길동'});
+    await assert.rejects(handoff.redeemHandoff(code,verifier.replace(/^v/,'w'),NOW),e=>e.status===403,'다른 verifier');
+    await assert.rejects(handoff.redeemHandoff(code,verifier,NOW+121e3),e=>e.status===400,'2분 지남');
+    const t=code.slice(0,20)+(code[20]==='A'?'B':'A')+code.slice(21);
+    await assert.rejects(handoff.redeemHandoff(t,verifier,NOW),e=>e.status===400,'바뀐 코드');
+    await assert.rejects(handoff.makeHandoff('google','sub-1','x','짧음',NOW),e=>e.status===400);
+  }finally{globalThis.__teamkickTestEnv.DB=old}
+});
+test('앱 로그인 쿠키는 올바른 challenge 일 때만 두고, 앱 주소로 돌려보낼 때 지운다',()=>{
+  const ch='a'.repeat(43);
+  assert.match(handoff.appStartCookie(new URL('https://teamkick.co.kr/api/google?app='+ch)),/^teamkick_app=a{43}; Path=\/api; HttpOnly; Secure; SameSite=Lax; Max-Age=600$/);
+  assert.match(handoff.appStartCookie(new URL('https://teamkick.co.kr/api/google')),/^teamkick_app=; .*Max-Age=0$/,'웹 로그인은 남은 앱 쿠키를 지운다');
+  assert.match(handoff.appStartCookie(new URL('https://teamkick.co.kr/api/google?app=bad')),/Max-Age=0$/);
+  assert.equal(handoff.appChallenge(new Request('https://x/api/google',{headers:{cookie:'a=1; teamkick_app='+ch}})),ch);
+  assert.equal(handoff.appChallenge(new Request('https://x/api/google',{headers:{cookie:'teamkick_app=<script>'}})),'');
+  assert.equal(handoff.appChallenge(new Request('https://x/api/google?app='+ch)),ch,'시작 단계 오류도 앱으로 돌려보낸다');
+  const r=handoff.appRedirect({code:'abc'});
+  assert.equal(r.status,302);
+  assert.equal(r.headers.get('location'),'teamkick://auth?code=abc');
+  assert.match(r.headers.get('set-cookie'),/teamkick_app=; .*Max-Age=0/);
 });

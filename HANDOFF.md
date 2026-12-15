@@ -1,6 +1,6 @@
 # TEAMKICK 작업 인계
 
-최종 갱신: 2026-12-14
+최종 갱신: 2026-12-15
 작업 폴더: `/home/user/TEAMKICK`
 브랜치: `claude/fervent-galileo-8sulep` (main 에 합치면 Cloudflare 로 자동 배포)
 미커밋 변경: 없음
@@ -12,6 +12,13 @@
 
 - **팀이 수천 개가 되기 전에 "팀별로 나눠 읽기"를 한다.** 지금은 요청마다 공용 문서 전체를 한 번에 읽는다(1.24·1.25 로 줄였을 뿐). Cloudflare 로 옮길 때 팀별 SELECT 로 바꾼다 — 자세한 내용은 `ARCHITECTURE.md` "저장과 동시성".
 - 차단/신고는 1.26.0 에서 넣었다(TASKS T90). 두 기기 확인은 기기가 생기면.
+
+### 2026-12-15 (68) 애플 승인 전에 미리 해 둔 것 (TASKS T113)
+- 사장님 "너가 할거 미리 다해놔줘". 애플 개발자 결제 완료, 승인 대기(~48시간).
+- 소셜 로그인 넘김(`lib/handoff.ts`, `app/api/handoff/route.ts`, 각 로그인 경로, Swift `startSystemLogin`). 구글 버튼 다시 보임.
+  열쇠는 `schema_meta` id=4(첫 사용 때 생성). 앱 쿠키 `teamkick_app`(Path=/api, 10분)는 `?app=` 이 있을 때만, 웹 로그인 시작 때는 지운다.
+- 로컬 검증: 테스트 255/255, tsc 통과. iOS 빌드는 GitHub 맥 실행 결과로 확인(아래 PR 참고). 기기 로그인 왕복은 TestFlight 에서.
+- 출시 흐름 `.github/workflows/ios-release.yml` 와 `docs/store/ios.md` 준비. 승인 뒤 사장님 할 일은 ios.md 2장.
 
 ### 2026-12-15 (67) 아이폰 앱 1단계 (TASKS T113)
 - `ios/` 앱 틀 + `app/native.tsx` 다리 + `.github/workflows/ios-build.yml`. PR #96 병합·배포.

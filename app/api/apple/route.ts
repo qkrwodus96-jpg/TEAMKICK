@@ -3,6 +3,7 @@ import {signInWithSocial,sessionCookie,socialAccountId,startSocialSignup,signupC
 import {ensureSchema} from "@/lib/schema";
 import {AppError} from "@/lib/model";
 import {startClose,finishClose,CLOSE_PREFIX} from "@/lib/close-route";
+import {appStartCookie,appChallenge,makeHandoff,appRedirect} from "@/lib/handoff";
 export const dynamic="force-dynamic";
 
 // Apple로 로그인. 구글·네이버(`lib/social-route.ts`)와 같은 흐름이고, 토큰 교환과 회원 번호 읽기만 다르다.
@@ -24,14 +25,16 @@ export async function GET(req:Request){
   const code=url.searchParams.get("code");
   if(!code){
    const state=crypto.randomUUID();
-   return new Response(null,{status:302,headers:{
-    Location:appleAuthorizeUrl(origin,state),"Set-Cookie":stateCookie(state,600),"Cache-Control":"no-store"}});
+   return new Response(null,{status:302,headers:[
+    ["Location",appleAuthorizeUrl(origin,state)],["Set-Cookie",stateCookie(state,600)],["Set-Cookie",appStartCookie(url)],["Cache-Control","no-store"]]});
   }
   const sent=url.searchParams.get("state")??"";
   const expected=cookieValue(req.headers.get("cookie"),APPLE_STATE_COOKIE);
   if(!expected||expected!==sent)throw new AppError("로그인 요청을 확인할 수 없어요. 다시 시도해주세요.",403);
   const {accessToken,person}=await appleExchange(code,origin);
   if(expected.startsWith(CLOSE_PREFIX))return await finishClose(req,"apple",person,accessToken);
+  const app=appChallenge(req);
+  if(app)return appRedirect({code:await makeHandoff("apple",person.id,person.nickname,app)});
   if(!await socialAccountId("apple",person.id)){
    const pending=await startSocialSignup("apple",person.id,person.nickname);
    return new Response(null,{status:302,headers:{Location:origin+"/?signup=apple","Cache-Control":"no-store","Set-Cookie":signupCookie(pending)}});
@@ -40,6 +43,7 @@ export async function GET(req:Request){
   return new Response(null,{status:302,headers:{Location:origin+"/","Cache-Control":"no-store","Set-Cookie":sessionCookie(token)}});
  }catch(e){
   console.error("TeamKick apple",e instanceof AppError?e.message:e);
+  if(appChallenge(req))return appRedirect({error:e instanceof AppError?e.message:"Apple 로그인에 실패했어요. 다시 시도해주세요."});
   return fail(e instanceof AppError?e.message:"Apple 로그인에 실패했어요. 다시 시도해주세요.");
  }
 }

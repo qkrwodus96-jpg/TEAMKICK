@@ -1,6 +1,8 @@
 import UIKit
 import WebKit
 import SafariServices
+import AuthenticationServices
+import CryptoKit
 
 // 팀킥 웹(https://teamkick.co.kr)을 띄우고, 아래 탭은 아이폰 기본 탭(UITabBar)으로 그린다.
 // 웹과의 약속은 app/native.tsx 에 적혀 있다:
@@ -17,6 +19,10 @@ final class WebViewController: UIViewController {
         "nid.naver.com",
         "appleid.apple.com",
     ]
+    // 소셜 로그인 시작 주소. 앱 속 화면에서는 구글이 로그인을 막고 카카오톡 앱 로그인도 돌아오지 못해서
+    // 이 주소들은 애플 시스템 로그인 창(ASWebAuthenticationSession)으로 연다(서버 쪽은 lib/handoff.ts).
+    private static let socialStarts: Set<String> = ["/api/google", "/api/naver", "/api/kakao", "/api/apple"]
+    private var authSession: ASWebAuthenticationSession?
 
     private struct Tab { let id: String; let title: String; let symbol: String }
     private let tabs: [Tab] = [
@@ -188,6 +194,43 @@ final class WebViewController: UIViewController {
         }
     }
 
+    // MARK: - 소셜 로그인(시스템 로그인 창)
+
+    private func startSystemLogin(_ start: URL) {
+        guard authSession == nil else { return }
+        var bytes = [UInt8](repeating: 0, count: 32)
+        guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess else { return }
+        // verifier 는 이 앱만 안다. 서버에는 그 해시(challenge)만 보낸다.
+        let verifier = Data(bytes).base64URL
+        let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64URL
+        guard var parts = URLComponents(url: start, resolvingAgainstBaseURL: false) else { return }
+        parts.queryItems = (parts.queryItems ?? []).filter { $0.name != "app" } + [URLQueryItem(name: "app", value: challenge)]
+        guard let url = parts.url else { return }
+        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "teamkick") { [weak self] callback, _ in
+            DispatchQueue.main.async { self?.finishSystemLogin(callback, verifier: verifier) }
+        }
+        session.presentationContextProvider = self
+        // 사파리에 남은 구글·카카오 로그인을 그대로 쓴다(매번 비밀번호를 다시 넣지 않게).
+        session.prefersEphemeralWebBrowserSession = false
+        authSession = session
+        if !session.start() { authSession = nil }
+    }
+
+    private func finishSystemLogin(_ callback: URL?, verifier: String) {
+        authSession = nil
+        // 사용자가 창을 닫았으면 callback 이 없다. 아무것도 하지 않는다.
+        guard let callback, let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems else { return }
+        if let code = items.first(where: { $0.name == "code" })?.value {
+            var next = URLComponents(string: "https://teamkick.co.kr/api/handoff")!
+            next.queryItems = [URLQueryItem(name: "code", value: code), URLQueryItem(name: "verifier", value: verifier)]
+            if let url = next.url { webView.load(URLRequest(url: url)) }
+        } else if let message = items.first(where: { $0.name == "error" })?.value {
+            var next = URLComponents(string: "https://teamkick.co.kr/")!
+            next.queryItems = [URLQueryItem(name: "social", value: message)]
+            if let url = next.url { webView.load(URLRequest(url: url)) }
+        }
+    }
+
     private func openOutside(_ url: URL) {
         if url.scheme == "http" || url.scheme == "https" {
             present(SFSafariViewController(url: url), animated: true)
@@ -226,6 +269,13 @@ extension WebViewController: WKNavigationDelegate {
         // 화면 속 작은 틀(지도 등)은 그대로 둔다.
         if let frame = navigationAction.targetFrame, !frame.isMainFrame { return decisionHandler(.allow) }
         let host = url.host?.lowercased() ?? ""
+        // 로그인 버튼(GET /api/kakao 등, code 없음)은 시스템 로그인 창으로. 탈퇴 확인 같은 다른 흐름은 그대로 둔다.
+        if Self.appHosts.contains(host), Self.socialStarts.contains(url.path),
+           (navigationAction.request.httpMethod ?? "GET") == "GET",
+           !(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).contains(where: { $0.name == "code" || $0.name == "error" }) {
+            startSystemLogin(url)
+            return decisionHandler(.cancel)
+        }
         if Self.appHosts.contains(host) || Self.loginHosts.contains(host) {
             return decisionHandler(.allow)
         }
@@ -286,6 +336,23 @@ extension WebViewController: WKUIDelegate {
         alert.addAction(UIAlertAction(title: "취소", style: .cancel) { _ in completionHandler(false) })
         alert.addAction(UIAlertAction(title: "확인", style: .default) { _ in completionHandler(true) })
         present(alert, animated: true)
+    }
+}
+
+// MARK: - 시스템 로그인 창을 띄울 곳
+
+extension WebViewController: ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        view.window ?? ASPresentationAnchor()
+    }
+}
+
+private extension Data {
+    var base64URL: String {
+        base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
     }
 }
 

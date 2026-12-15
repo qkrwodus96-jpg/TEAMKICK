@@ -1,0 +1,69 @@
+name: iOS screenshots
+
+# App Store 에 올릴 아이폰 화면 사진(6.9형, 1320×2868)을 시뮬레이터에서 찍는다. 버튼으로만 돈다.
+# 앱을 `-TKShot <탭>` 으로 켜면 샘플 팀을 열고 그 탭으로 간다(WebViewController.openShotView).
+# 결과: Artifacts 의 ios-appstore-screens(PNG 원본). 로그에는 JPEG 를 base64 로도 남긴다
+# (Artifacts 를 내려받을 수 없는 Claude 작업 환경에서 꺼내 쓰려고).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Build (simulator, no signing)
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project TeamKick.xcodeproj -target TeamKick -configuration Release \
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build > build.log 2>&1 && rc=0 || rc=$?
+          grep -E "error:|BUILD" build.log || true
+          exit $rc
+      - name: Take screenshots
+        working-directory: ios
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          ios=sorted([(k,v) for k,v in d.items() if "iOS" in k], key=lambda kv: kv[0])
+          for k,v in reversed(ios):
+              for x in v:
+                  if x["name"].startswith("iPhone") and x["name"].endswith("Pro Max"):
+                      print(x["udid"]); sys.exit()
+          ')
+          echo "simulator $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3 --dataNetwork wifi
+          xcrun simctl install "$UDID" build/Release-iphonesimulator/TeamKick.app
+          mkdir -p shots
+          i=1
+          for v in home schedule matching records team; do
+            xcrun simctl terminate "$UDID" kr.co.teamkick 2>/dev/null || true
+            xcrun simctl launch "$UDID" kr.co.teamkick -TKShot "$v"
+            sleep 30
+            xcrun simctl io "$UDID" screenshot "shots/$i-$v.png"
+            i=$((i+1))
+          done
+          sips -g pixelWidth -g pixelHeight shots/*.png
+      - name: Screenshots in log (JPEG, base64)
+        working-directory: ios/shots
+        run: |
+          for f in *.png; do
+            sips -s format jpeg -s formatOptions 85 "$f" --out "${f%.png}.jpg" > /dev/null
+            echo "SHOT-BEGIN ${f%.png}.jpg"; base64 -i "${f%.png}.jpg" | fold -w 4000; echo "SHOT-END ${f%.png}.jpg"
+            rm "${f%.png}.jpg"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-appstore-screens
+          path: ios/shots/*.png
+          retention-days: 30

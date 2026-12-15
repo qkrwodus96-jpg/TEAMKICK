@@ -194,6 +194,28 @@ final class WebViewController: UIViewController {
         }
     }
 
+    // MARK: - 스토어 사진 찍기용(시뮬레이터에서만 씀)
+
+    // GitHub 맥에서 `simctl launch … -TKShot matching` 처럼 켜면 샘플 팀을 열고 그 탭으로 간다
+    // (.github/workflows/ios-screens.yml). 일반 사용자는 이 값을 넣을 방법이 없어 아무 일도 없다.
+    private var shotDone = false
+    private func openShotView() {
+        guard !shotDone, let view = UserDefaults.standard.string(forKey: "TKShot"),
+              tabs.contains(where: { $0.id == view }) else { return }
+        shotDone = true
+        let script = """
+        (function(){
+          var n=0, t=setInterval(function(){
+            var b=[].slice.call(document.querySelectorAll('button')).find(function(x){return x.textContent.trim()==='샘플 팀 둘러보기'});
+            if(!b && ++n<40) return;
+            clearInterval(t); if(b) b.click();
+            setTimeout(function(){if(window.teamkickNative)window.teamkickNative.setView('\(view)');window.scrollTo(0,0)},1500);
+          },500);
+        })()
+        """
+        webView.evaluateJavaScript(script, completionHandler: nil)
+    }
+
     // MARK: - 소셜 로그인(시스템 로그인 창)
 
     private func startSystemLogin(_ start: URL) {
@@ -292,6 +314,7 @@ extension WebViewController: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         refresh.endRefreshing()
         offline.isHidden = true
+        openShotView()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {

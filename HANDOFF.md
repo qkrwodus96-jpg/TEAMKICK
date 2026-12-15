@@ -17,6 +17,9 @@
 - 사장님이 Play Console 대시보드 항목(앱 액세스·콘텐츠 등급·대상 연령·데이터 보안·금융 기능·판매자 상태·스토어 설정)을 채우는 중. 다음은 기본 스토어 등록정보 → 비공개 테스트.
 - `scripts/store-images.mjs` 추가: 원본 스크린샷 6장에 제목 문구 + 휴대폰 틀을 씌워 `docs/store/clean/` 에 만든다(원본은 그대로 둠). 그래픽 이미지도 새로(Pretendard).
 - 로컬 검증: 스크립트 실행해 7장 생성, 크기 1080×1920·1024×500 확인, 화면으로 직접 확인.
+- **Play 진행(2026-12-15)**: 비공개 테스트 Alpha 에 1 (1.0.0) 올리고 변경사항 15개 검토 제출 완료(사장님). 테스터 그룹 `teamkick-testers@googlegroups.com`, 의견 `help@teamkick.co.kr`. 광고 ID 선언 "아니요". 내부 테스트에도 같은 버전이 있음(테스터 없음, 무시).
+- `assetlinks.json` 에 Play **앱 서명 키** SHA-256(CE:1E:…:29:17) 추가. 기존 값(CE:0D:…:83:3A, 업로드 키)은 남겨 둠 — 직접 설치한 APK 도 주소창 없이 열리게.
+- 다음: 검토 통과 메일 → 단톡에 테스터 모집(그룹 가입 https://groups.google.com/g/teamkick-testers → https://play.google.com/apps/testing/kr.co.teamkick). 12번째 참여일부터 14일.
 
 ### 2026-12-14 (65) 애플 출시 시작 · 1.39.0 Apple로 로그인 (TASKS T112)
 

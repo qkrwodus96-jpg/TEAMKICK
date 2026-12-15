@@ -83,6 +83,12 @@ Apple 로그인 켜기(별도): `APPLE_SERVICE_ID`·`APPLE_TEAM_ID`·`APPLE_KEY_
 
 **스크린샷**: 6.9형(1320×2868) 또는 6.5형(1284×2778) 아이폰 화면 3~10장. iOS 빌드의 시뮬레이터에서 샘플 팀 화면으로 찍어 만든다(Claude). 실제 이용자 정보는 넣지 않는다.
 
+## 3-1. 화면 사진(6.9형, 1320×2868)
+
+`docs/store/ios-screens/1-home.jpg` ~ `5-team.jpg` (홈·일정·매칭·기록·MY, 샘플 팀 화면, 2026-12-15).
+App Store Connect → 앱 → iOS 앱 1.0 → **iPhone 6.9형 디스플레이** 칸에 5장을 순서대로 끌어 넣는다.
+다시 찍기: GitHub → Actions → **iOS screenshots** → Run workflow (원본 PNG 는 그 실행의 Artifacts).
+
 ## 4. 앱 개인정보(App Store Connect → 앱 개인정보)
 
 처리방침(https://teamkick.co.kr/privacy)과 Play 데이터 보안(README 3장)과 같은 내용으로 고른다. **추적(Tracking): 아니요.** 광고 없음.

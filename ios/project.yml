@@ -1,0 +1,45 @@
+# 팀킥 아이폰 앱(T113). XcodeGen 이 이 파일로 TeamKick.xcodeproj 를 만든다(프로젝트 파일은 저장소에 올리지 않음).
+# 빌드는 GitHub Actions 의 맥 기계에서 한다(.github/workflows/ios-build.yml). 맥이 없어도 된다.
+name: TeamKick
+options:
+  bundleIdPrefix: kr.co.teamkick
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+targets:
+  TeamKick:
+    type: application
+    platform: iOS
+    sources:
+      - path: TeamKick
+        excludes:
+          - Info.plist
+    info:
+      path: TeamKick/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: ko
+        CFBundleDisplayName: 팀킥
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSCameraUsageDescription: 팀 로고와 선수 사진을 찍어서 올릴 때 사용해요.
+        NSPhotoLibraryUsageDescription: 팀 로고와 선수 사진을 앨범에서 골라 올릴 때 사용해요.
+        NSPhotoLibraryAddUsageDescription: 경기 포스터와 선수 명단 이미지를 앨범에 저장할 때 사용해요.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: kr.co.teamkick
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic

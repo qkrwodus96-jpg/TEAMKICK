@@ -1,10 +1,24 @@
 # 팀킥 작업 상태
 
-최종 갱신: 2026-12-14
+최종 갱신: 2026-12-15
 
 상태 표기: `UNVERIFIED`(구현 여부 미확인) / `TODO` / `IN_PROGRESS` /
 `BLOCKED` / `DONE`(실제 실행 결과로 확인). 요구사항 본문은
 `PROJECT_CONTEXT.md`, 구조는 `ARCHITECTURE.md`를 본다.
+
+## T113 아이폰 앱 — `IN_PROGRESS` (1단계 2026-12-15)
+
+1단계(코드 작성 완료 · GitHub 맥 빌드 확인):
+- `ios/` XcodeGen 프로젝트(Swift/UIKit, iOS 16+, 번들 `kr.co.teamkick`). WKWebView 로 https://teamkick.co.kr 를 띄우고
+  아래 탭은 아이폰 기본 UITabBar(홈·일정·매칭·기록·MY, 빨간 숫자 연동). 당겨서 새로고침, 오프라인 화면, 바깥 링크는 앱 안 사파리,
+  tel:/mailto:/kakaotalk: 은 해당 앱, alert/confirm 처리, 카메라·앨범 사용 문구.
+- 웹 다리 `app/native.tsx`: UA 에 `TeamKickiOS/` 가 있을 때만 웹 아래 탭 숨김(.ios-app), 화면·숫자를 앱에 보냄. 일반 브라우저·안드로이드 영향 없음.
+- 아이폰 앱 안에서는 구글 로그인 버튼 숨김(구글이 앱 속 웹 로그인 차단). 카카오·네이버·이메일·Apple 은 그대로.
+- `.github/workflows/ios-build.yml`: 서명 없이 시뮬레이터·실기기용 빌드 + 시뮬레이터 실행 화면 저장(로그에 작은 사진도 남김).
+- 아이콘은 512px 를 1024 로 키운 임시본 — 고해상도 원본으로 바꿀 것.
+
+2단계(애플 개발자 승인 후): 서명·TestFlight 업로드(App Store Connect API 키는 사장님이 GitHub secrets 에 직접), 유니버설 링크(AASA, 팀 ID 필요),
+구글 로그인 ASWebAuthenticationSession + 일회용 넘김 코드, APNs 푸시, 홈 화면 위젯, 공유 시트, 심사 메모.
 
 ## T112 1.39.0 — Apple로 로그인(아이폰 앱 준비 1단계, 2026-12-14)
 

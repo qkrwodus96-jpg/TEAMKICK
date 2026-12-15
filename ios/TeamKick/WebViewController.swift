@@ -47,6 +47,8 @@ final class WebViewController: UIViewController {
         contents.addUserScript(WKUserScript(
             source: "document.documentElement.classList.add('ios-app')",
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // 공유(navigator.share)가 없는 웹 화면이면 아이폰 공유 시트로 이어 준다. 사진 파일도 넘긴다.
+        contents.addUserScript(WKUserScript(source: Self.shareShim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         contents.add(WeakScriptHandler(self), name: "teamkick")
         config.userContentController = contents
 
@@ -91,6 +93,21 @@ final class WebViewController: UIViewController {
         webView.load(URLRequest(url: Self.home))
     }
 
+    private static let shareShim = """
+    (function(){
+      if (navigator.share) return;
+      var post = function(m){ window.webkit.messageHandlers.teamkick.postMessage(m); };
+      var read = function(f){ return new Promise(function(ok){ var r = new FileReader(); r.onload = function(){ ok(String(r.result)); }; r.onerror = function(){ ok(''); }; r.readAsDataURL(f); }); };
+      navigator.canShare = function(){ return true; };
+      navigator.share = function(d){
+        d = d || {};
+        return Promise.all((d.files || []).map(read)).then(function(files){
+          post({ type: 'share', title: d.title || '', text: d.text || '', url: d.url || '', files: files.filter(Boolean) });
+        });
+      };
+    })();
+    """
+
     static var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1"
     }
@@ -121,9 +138,29 @@ final class WebViewController: UIViewController {
             }
         case "tabs":
             setTabsVisible((body["show"] as? Bool) ?? false)
+        case "share":
+            presentShare(body)
         default:
             break
         }
+    }
+
+    // MARK: - 공유 시트
+
+    private func presentShare(_ body: [String: Any]) {
+        var items: [Any] = []
+        for dataURL in body["files"] as? [String] ?? [] {
+            guard let comma = dataURL.firstIndex(of: ","),
+                  let data = Data(base64Encoded: String(dataURL[dataURL.index(after: comma)...])) else { continue }
+            if let image = UIImage(data: data) { items.append(image) }
+        }
+        let text = [body["text"] as? String, body["url"] as? String]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+        if !text.isEmpty { items.append(text) }
+        guard !items.isEmpty else { return }
+        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        present(sheet, animated: true)
     }
 
     // MARK: - 새로고침·오프라인

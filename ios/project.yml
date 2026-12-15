@@ -15,6 +15,7 @@ targets:
   TeamKick:
     type: application
     platform: iOS
+    scheme: {}
     sources:
       - path: TeamKick
         excludes:

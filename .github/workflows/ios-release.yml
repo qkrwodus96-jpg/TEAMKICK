@@ -1,0 +1,97 @@
+name: iOS TestFlight
+
+# 팀킥 아이폰 앱을 서명해서 App Store Connect(TestFlight)에 올린다. 맥 없이 GitHub 의 맥 기계에서 한다.
+# 버튼: Actions → iOS TestFlight → Run workflow. 빌드 번호는 실행 번호로 자동으로 올라간다.
+#
+# 먼저 필요한 것(사장님이 GitHub → Settings → Secrets and variables → Actions 에 직접 넣는다, Claude 에게 보내지 않는다):
+#   APPLE_TEAM_ID                  애플 개발자 팀 ID(10자리). 비밀은 아니지만 여기 함께 둔다.
+#   APP_STORE_CONNECT_KEY_ID       App Store Connect API 키 ID
+#   APP_STORE_CONNECT_ISSUER_ID    발급자 ID(Issuer ID)
+#   APP_STORE_CONNECT_KEY          내려받은 AuthKey_XXXX.p8 파일 내용 전체(-----BEGIN PRIVATE KEY----- 부터 끝까지)
+# 키를 만드는 방법은 docs/store/ios.md 2장.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "보여줄 버전(예: 1.0.0). 심사에 낸 버전보다 올릴 때만 바꾼다"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_KEY }}
+      BUILD_NUMBER: ${{ github.run_number }}
+      VERSION: ${{ github.event.inputs.version }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=""
+          for n in TEAM_ID KEY_ID ISSUER_ID KEY_CONTENT; do [ -n "${!n}" ] || missing="$missing $n"; done
+          if [ -n "$missing" ]; then
+            echo "::error::GitHub Secrets 가 비어 있어요:$missing — docs/store/ios.md 2장대로 넣어 주세요."
+            exit 1
+          fi
+          case "$VERSION" in *[!0-9.]*|"") echo "::error::버전은 1.0.0 처럼 숫자와 점만"; exit 1;; esac
+      - uses: actions/checkout@v4
+      - name: API key file
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$KEY_CONTENT" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+          echo "KEY_PATH=$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8" >> "$GITHUB_ENV"
+      - name: XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Archive (signed)
+        working-directory: ios
+        run: |
+          mkdir -p build
+          xcodebuild -project TeamKick.xcodeproj -scheme TeamKick -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/TeamKick.xcarchive archive \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+            > build-archive.log 2>&1 && rc=0 || rc=$?
+          grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" build-archive.log || true
+          exit $rc
+      - name: Upload to App Store Connect
+        working-directory: ios
+        run: |
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath build/TeamKick.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID" \
+            > build-export.log 2>&1 && rc=0 || rc=$?
+          grep -E "error:|Upload|EXPORT (SUCCEEDED|FAILED)" build-export.log || true
+          [ $rc -eq 0 ] || exit $rc
+          echo "올린 빌드: $VERSION ($BUILD_NUMBER). App Store Connect → TestFlight 에서 처리(10~30분)를 기다리세요."
+      - name: Remove key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

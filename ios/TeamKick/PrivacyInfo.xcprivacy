@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 팀킥 아이폰 앱 개인정보 매니페스트. 앱 자체는 추적하지 않고, 이유가 필요한 API 도 쓰지 않는다.
+     팀킥이 받는 정보(이름·이메일 등)는 App Store Connect 의 개인정보 항목에 적는다(docs/store/ios.md). -->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>

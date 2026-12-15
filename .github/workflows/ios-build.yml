@@ -46,6 +46,14 @@ jobs:
             -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT="$PWD/build" build \
             | grep -E "error:|BUILD" || true
           test -d build/Release-iphoneos/TeamKick.app
+      - name: Archive (no signing) — TestFlight 단계와 같은 방식으로 묶이는지 본다
+        working-directory: ios
+        run: |
+          xcodebuild -project TeamKick.xcodeproj -scheme TeamKick -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/check.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO > archive.log 2>&1 && rc=0 || rc=$?
+          grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" archive.log || true
+          exit $rc
       - name: Run in simulator and take screenshots
         working-directory: ios
         run: |

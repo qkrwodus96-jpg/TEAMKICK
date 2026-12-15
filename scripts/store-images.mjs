@@ -56,29 +56,48 @@ p{margin-top:30px;color:#c4ef75;font-size:40px;font-weight:600}
 <div class="phone"><div class="screen"><img style="margin-top:${-skip * 776 / 1080}px" src="${file("docs/store/screenshots/" + img)}"></div></div>`;
 }
 
+// 그래픽 이미지(2026-12-15 고급형): 깊은 녹색 + 얇은 경기장 선 + 휴대폰 두 대.
 const featureHtml = `<style>${base}
-body{width:1024px;height:500px;overflow:hidden;position:relative;background:#123d2a;
-  background-image:radial-gradient(ellipse 70% 90% at 90% 10%,#2a7a4ccc,transparent 70%)}
-.stripes{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffffff07 0 64px,transparent 64px 128px)}
-.left{position:absolute;left:72px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:22px;width:560px}
-.brand{display:flex;align-items:center;gap:22px}
-.brand img{width:104px;height:104px;border-radius:24px;box-shadow:0 12px 30px #00000055}
-.brand strong{color:#fff;font-size:76px;font-weight:850;letter-spacing:-.05em}
-.tag{color:#fff;font-size:34px;font-weight:700;line-height:1.3}
-.chips{display:flex;gap:10px}
-.chips span{background:#c4ef75;color:#173f2a;font-size:21px;font-weight:750;padding:9px 18px;border-radius:999px}
-.phone{position:absolute;right:70px;top:58px;width:290px;background:#050807;border-radius:38px;padding:9px;
-  transform:rotate(-6deg);box-shadow:0 30px 60px #00000070}
-.screen{border-radius:30px;overflow:hidden;height:560px;background:#fff}
+body{width:1024px;height:500px;overflow:hidden;position:relative;background:#07160f;
+  background-image:radial-gradient(ellipse 60% 120% at 78% 40%,#1d5a3b 0%,#0f3323 45%,transparent 75%),
+    linear-gradient(180deg,#0b2018,#061209)}
+svg.pitch{position:absolute;inset:0}
+.glow{position:absolute;right:120px;top:120px;width:360px;height:360px;border-radius:50%;
+  background:radial-gradient(circle,#c4ef7526,transparent 65%);filter:blur(10px)}
+.left{position:absolute;left:76px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;width:500px}
+.mark{display:flex;align-items:center;gap:16px}
+.mark img{width:64px;height:64px;border-radius:15px;box-shadow:0 0 0 1px #ffffff22}
+.mark span{color:#c4ef75;font-size:15px;font-weight:700;letter-spacing:.32em}
+h1{margin-top:34px;color:#fff;font-size:50px;font-weight:800;line-height:1.22;letter-spacing:-.045em}
+h1 em{font-style:normal;color:#c4ef75}
+.rule{margin-top:30px;width:44px;height:3px;background:#c4ef75;border-radius:2px}
+.feat{margin-top:16px;color:#ffffffb3;font-size:19px;font-weight:500;letter-spacing:.02em}
+.phone{position:absolute;background:#020403;border-radius:34px;padding:8px;
+  box-shadow:0 0 0 1px #ffffff26,0 30px 70px #000000a0}
+.screen{border-radius:27px;overflow:hidden;background:#fff}
 .screen img{display:block;width:100%}
+.back{right:250px;top:92px;width:226px;transform:rotate(-8deg);opacity:.92}
+.back .screen{height:440px}
+.front{right:70px;top:46px;width:262px;transform:rotate(4deg)}
+.front .screen{height:520px}
 </style>
-<div class="stripes"></div>
+<svg class="pitch" viewBox="0 0 1024 500" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="2">
+  <line x1="600" y1="0" x2="600" y2="500"/>
+  <circle cx="600" cy="250" r="118"/>
+  <circle cx="600" cy="250" r="4" fill="#ffffff" fill-opacity=".1"/>
+  <rect x="884" y="110" width="160" height="280"/>
+  <rect x="964" y="180" width="80" height="140"/>
+  <rect x="-20" y="110" width="160" height="280"/>
+</svg>
+<div class="glow"></div>
 <div class="left">
-  <div class="brand"><img src="${file("docs/store/icon-512.png")}"><strong>팀킥</strong></div>
-  <div class="tag">우리 팀 경기 일정·투표·기록을<br>한 곳에서</div>
-  <div class="chips"><span>일정·투표</span><span>팀 매칭</span><span>선수 기록</span></div>
+  <div class="mark"><img src="${file("docs/store/icon-512.png")}"><span>TEAMKICK</span></div>
+  <h1>우리 팀의 모든 경기를<br><em>한 곳에서</em></h1>
+  <div class="rule"></div>
+  <div class="feat">일정 · 참석 투표 · 팀 매칭 · 선수 기록</div>
 </div>
-<div class="phone"><div class="screen"><img src="${file("docs/store/screenshots/1-home.png")}"></div></div>`;
+<div class="phone back"><div class="screen"><img src="${file("docs/store/screenshots/4-records.png")}"></div></div>
+<div class="phone front"><div class="screen"><img src="${file("docs/store/screenshots/1-home.png")}"></div></div>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });

@@ -4942,6 +4942,7 @@ test('앱 로그인 쿠키는 올바른 challenge 일 때만 두고, 앱 주소�
   assert.match(handoff.appStartCookie(new URL('https://teamkick.co.kr/api/google?app=bad')),/Max-Age=0$/);
   assert.equal(handoff.appChallenge(new Request('https://x/api/google',{headers:{cookie:'a=1; teamkick_app='+ch}})),ch);
   assert.equal(handoff.appChallenge(new Request('https://x/api/google',{headers:{cookie:'teamkick_app=<script>'}})),'');
+  assert.equal(handoff.appChallenge(new Request('https://x/api/google?app='+ch)),ch,'시작 단계 오류도 앱으로 돌려보낸다');
   const r=handoff.appRedirect({code:'abc'});
   assert.equal(r.status,302);
   assert.equal(r.headers.get('location'),'teamkick://auth?code=abc');

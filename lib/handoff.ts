@@ -44,8 +44,12 @@ export const appStartCookie=(url:URL)=>{
  const c=url.searchParams.get("app");
  return validChallenge(c)?appCookie(c!,COOKIE_SECONDS):appCookie("",0);
 };
-// 콜백에서: 앱에서 시작한 로그인이면 challenge, 아니면 "".
-export const appChallenge=(req:Request)=>{const c=cookieValue(req.headers.get("cookie"),APP_COOKIE);return validChallenge(c)?c:""};
+// 앱에서 시작한 로그인이면 challenge, 아니면 "". 콜백은 쿠키로, 시작 단계 오류(키 없음 등)는 ?app= 으로 알아본다
+// — 그래야 오류도 시스템 로그인 창을 닫고 앱으로 돌아간다.
+export const appChallenge=(req:Request)=>{
+ const q=new URL(req.url).searchParams.get("app");if(validChallenge(q))return q!;
+ const c=cookieValue(req.headers.get("cookie"),APP_COOKIE);return validChallenge(c)?c:"";
+};
 
 type Payload={p:string;s:string;n:string;c:string;e:number};
 export async function makeHandoff(provider:string,subject:string,name:string,challenge:string,now=Date.now()){

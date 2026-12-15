@@ -19,6 +19,9 @@
   열쇠는 `schema_meta` id=4(첫 사용 때 생성). 앱 쿠키 `teamkick_app`(Path=/api, 10분)는 `?app=` 이 있을 때만, 웹 로그인 시작 때는 지운다.
 - 로컬 검증: 테스트 255/255, tsc 통과. iOS 빌드는 GitHub 맥 실행 결과로 확인(아래 PR 참고). 기기 로그인 왕복은 TestFlight 에서.
 - 출시 흐름 `.github/workflows/ios-release.yml` 와 `docs/store/ios.md` 준비. 승인 뒤 사장님 할 일은 ios.md 2장.
+- PR #97 병합·배포. 운영 확인: https://teamkick.co.kr/api/handoff?code=bad&verifier=bad → 302 `/?social=…`, `/api/naver?app=<43자>` → 302 네이버.
+- iOS build run 49584484243 성공(시뮬레이터·실기기·archive). 첫 실행은 GitHub 맥 기계 부족으로 시작도 못 하고 취소돼 한 번 다시 돌림.
+- App Store 화면 사진 5장: `ios-screens.yml`(run 49591965901) → `docs/store/ios-screens/`(1320×2868 JPEG). 앱을 `-TKShot <탭>` 으로 켜면 샘플 팀을 열고 그 탭으로 간다.
 
 ### 2026-12-15 (67) 아이폰 앱 1단계 (TASKS T113)
 - `ios/` 앱 틀 + `app/native.tsx` 다리 + `.github/workflows/ios-build.yml`. PR #96 병합·배포.

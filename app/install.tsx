@@ -1,6 +1,7 @@
 "use client";
 import {useState,useEffect,type ReactNode} from "react";
 import {Download,X,Share} from "lucide-react";
+import {inIosApp} from "./native";
 
 // 홈 화면에 추가하면 주소창 없이 앱처럼 열린다. 그런데 그 방법을 스스로 알려주는
 // 브라우저는 많지 않다. 안내하지 않으면 대부분의 사람은 방법을 모른 채 쓴다.
@@ -22,7 +23,8 @@ const held=()=>(window as unknown as {__teamkickInstall?:Prompt|null}).__teamkic
 function installed(){
  if(typeof window==="undefined")return true;
  const ios=(window.navigator as unknown as {standalone?:boolean}).standalone;
- return ios===true||window.matchMedia?.("(display-mode: standalone)")?.matches===true;
+ // 아이폰 앱(ios/) 안에서는 이미 앱이므로 "홈 화면에 추가" 를 권하지 않는다.
+ return ios===true||inIosApp()||window.matchMedia?.("(display-mode: standalone)")?.matches===true;
 }
 const isIos=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
 const isSamsung=()=>/samsungbrowser/i.test(navigator.userAgent);

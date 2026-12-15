@@ -945,3 +945,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .admin-users-more>div{display:flex;align-items:baseline;gap:8px;border:1px solid var(--border);border-radius:9px;padding:6px 11px;background:#fff}
 .admin-users-more dt{font-size:12.5px;color:var(--muted-foreground)}
 .admin-users-more dd{margin:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* T113 아이폰 앱(ios/) 안에서는 아래 탭을 아이폰 기본 탭이 대신한다(app/native.tsx). */
+.ios-app .bottom-nav{display:none!important}
+@media(max-width:767px){.ios-app .page-content{padding-bottom:28px}}
